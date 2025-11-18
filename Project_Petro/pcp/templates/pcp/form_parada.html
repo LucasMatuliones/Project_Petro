@@ -1,0 +1,20 @@
+{% extends 'pcp/base.html' %}
+{% block title %}Registrar Parada{% endblock %}
+{% block content %}
+    <h1>Registrar Motivo da Parada</h1>
+    <h3>OP: {{ apontamento.ordem_producao.numero_op }}</h3>
+    <h4>Etapa: {{ apontamento.roteiro.processo.nome }}</h4>
+
+    <form action="" method="post">
+        {% csrf_token %}
+        <label for="motivo">Selecione o Motivo da Parada:</label>
+        <select name="motivo_id" id="motivo" required>
+            <option value="" disabled selected>Escolha um motivo...</option>
+            {% for motivo in motivos %}
+                <option value="{{ motivo.id }}">{{ motivo.motivo }}</option>
+            {% endfor %}
+        </select>
+        <br><br>
+        <button type="submit">Confirmar Parada</button>
+    </form>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends 'pcp/base.html' %}
+{% load static %}
+
+{% block title %}Cadastro de Máquinas{% endblock %}
+
+{% block content %}
+    <h1>Cadastro de Máquinas</h1>
+    <a href="{% url 'nova_maquina' %}" class="btn" style="display: inline-block; width: auto; margin-bottom: 20px;">Adicionar Nova Máquina</a>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>Nome da Máquina</th>
+                <th>Modelo</th>
+                <th>Status</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for maquina in maquinas %}
+            <tr>
+                <td>{{ maquina.nome }}</td>
+                <td>{{ maquina.modelo }}</td>
+                <td>{{ maquina.get_status_display }}</td>
+                <td>
+                   <a href="{% url 'editar_maquina' maquina.id %}" class="action-link edit">Editar</a>
+    <a href="{% url 'deletar_maquina' maquina.id %}" class="action-link delete" onclick="return confirm('Tem certeza que deseja excluir esta máquina?');">Excluir</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4" style="text-align:center;">Nenhuma máquina cadastrada.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

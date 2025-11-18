@@ -1,0 +1,48 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ERP Petrodidática</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="homepage-body">
+    <div class="homepage-container">
+        <img class="logo" src="{% static 'images/logo_petro.png' %}" alt="Logo Petrodidática">
+
+        <div class="module-wrapper"> <div class="module-box">
+                <h2>Produção</h2>
+                <a href="{% url 'dashboard' %}" class="btn">Dashboard PCP</a>
+                <a href="{% url 'liberar_op_lista' %}" class="btn">Liberar OPs</a>
+                <a href="{% url 'lista_op_producao' %}" class="btn">Chão de Fábrica</a>
+                <a href="{% url 'monitor_producao' %}" class="btn">Monitor em Tempo Real</a>
+                <a href="{% url 'kpi_dashboard' %}" class="btn">Indicadores (KPIs)</a>
+            </div>
+
+            <div class="module-box">
+                <h2>Cadastros</h2>
+                <a href="{% url 'lista_clientes' %}" class="btn">Clientes</a>
+                <a href="{% url 'lista_produtos' %}" class="btn">Produtos</a>
+                <a href="{% url 'lista_materiais' %}" class="btn">Materiais</a>
+                <a href="{% url 'lista_maquinas' %}" class="btn">Máquinas</a>
+                <a href="{% url 'lista_processos' %}" class="btn">Processos</a>
+                <a href="{% url 'lista_motivos_parada' %}" class="btn">Motivos de Parada</a>
+                <a href="{% url 'lista_motivos_refugo' %}" class="btn">Motivos de Refugo</a>
+            </div>
+
+            <div class="module-box">
+                <h2>Estoque</h2>
+                <a href="{% url 'view_estoque_materiais' %}" class="btn">Estoque de Materiais</a>
+                <a href="{% url 'view_estoque_produtos' %}" class="btn">Estoque de Produtos</a>
+            </div>
+            <div class="module-box">
+        <h2>Vendas</h2>
+        <a href="{% url 'vendas_dashboard' %}" class="btn">Dashboard de Vendas</a>
+        <a href="{% url 'lista_cotacoes' %}" class="btn">Cotações</a>
+        <a href="{% url 'nova_venda_direta' %}" class="btn">Nova Venda</a>
+        <a href="{% url 'lista_vendas' %}" class="btn">Listar Vendas</a>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,36 @@
+{% extends 'pcp/base.html' %}
+{% load static %}
+
+{% block title %}{% if cliente %}Editar Cliente{% else %}Adicionar Cliente{% endif %}{% endblock %}
+
+{% block content %}
+    <h1>{% if cliente %}Editar Cliente{% else %}Adicionar Novo Cliente{% endif %}</h1>
+
+    <form action="" method="post">
+        {% csrf_token %}
+
+        {{ form.as_p }} 
+
+        <br><br>
+        <button type="submit">Salvar Cliente</button>
+    </form>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.mask/1.14.16/jquery.mask.min.js"></script>
+    <script>
+        $(document).ready(function(){
+            var cpfCnpjMaskBehavior = function (val) {
+                return val.replace(/\D/g, '').length <= 11 ? '000.000.000-009' : '00.000.000/0000-00';
+            },
+            cpfCnpjOptions = {
+                onKeyPress: function(val, e, field, options) {
+                    field.mask(cpfCnpjMaskBehavior.apply({}, arguments), options);
+                }
+            };
+            $('#id_cpf_cnpj').mask(cpfCnpjMaskBehavior, cpfCnpjOptions); // Aplica a máscara no campo
+            $('#id_cep').mask('00000-000'); // Aplica máscara no CEP
+            $('#id_telefone').mask('(00) 00000-0000'); // Aplica máscara no Telefone
+        });
+    </script>
+
+{% endblock %}

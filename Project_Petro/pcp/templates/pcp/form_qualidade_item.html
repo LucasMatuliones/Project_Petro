@@ -1,0 +1,26 @@
+{% extends 'pcp/base.html' %}
+{% block title %}Apontamento de Qualidade{% endblock %}
+{% block content %}
+    <h1>Apontamento de Qualidade</h1>
+    <h3>Item: {{ item_op.quantidade }}x {{ item_op.produto }}</h3>
+    <h4>OP: {{ item_op.ordem_producao.numero_op }}</h4>
+
+    <form action="" method="post">
+        {% csrf_token %}
+        <label>Quantidade Produzida (Aprovada):</label>
+        <input type="number" name="quantidade_produzida" value="{{ item_op.quantidade }}" required>
+
+        <label>Quantidade Refugada (Perda):</label>
+        <input type="number" name="quantidade_refugo" value="0" required>
+
+        <label>Motivo do Refugo (se houver):</label>
+        <select name="motivo_refugo_id">
+            <option value="">Nenhum</option>
+            {% for motivo in motivos_refugo %}
+                <option value="{{ motivo.id }}">{{ motivo.motivo }}</option>
+            {% endfor %}
+        </select>
+        <br><br>
+        <button type="submit">Finalizar Item</button>
+    </form>
+{% endblock %}

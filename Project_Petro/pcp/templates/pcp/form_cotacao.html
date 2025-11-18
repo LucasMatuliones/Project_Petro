@@ -1,0 +1,17 @@
+{% extends 'pcp/base.html' %}
+{% block title %}Nova Cotação{% endblock %}
+{% block content %}
+    <h1>Criar Nova Cotação</h1>
+    <form action="" method="post">
+        {% csrf_token %}
+        <input type="text" name="numero_cotacao" placeholder="Número da Cotação" required>
+        <select name="cliente_id" required>
+            <option value="" disabled selected>Selecione o Cliente</option>
+            {% for cliente in clientes %}
+                <option value="{{ cliente.id }}">{{ cliente.nome_razao_social }}</option>
+            {% endfor %}
+        </select>
+        <br><br>
+        <button type="submit">Criar Cotação e Adicionar Itens</button>
+    </form>
+{% endblock %}

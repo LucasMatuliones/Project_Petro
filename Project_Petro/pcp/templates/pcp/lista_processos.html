@@ -1,0 +1,29 @@
+{% extends 'pcp/base.html' %}
+{% block title %}Cadastro de Processos{% endblock %}
+{% block content %}
+    <h1>Cadastro de Processos de Produção</h1>
+    <a href="{% url 'novo_processo' %}" class="btn" style="display: inline-block; width: auto; margin-bottom: 20px;">Adicionar Novo Processo</a>
+    <table>
+        <thead>
+            <tr>
+                <th>Nome do Processo</th>
+                <th>Descrição</th>
+                <th>Máquina Padrão</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for processo in processos %}
+            <tr>
+                <td>{{ processo.nome }}</td>
+                <td>{{ processo.descricao }}</td>
+                <td>{% if processo.maquina %}{{ processo.maquina.nome }}{% else %}N/A{% endif %}</td>
+               <td>
+                <a href="{% url 'editar_processo' processo.id %}" class="action-link edit">Editar</a>
+                <a href="{% url 'deletar_processo' processo.id %}" class="action-link delete" onclick="return confirm('Tem certeza?');">Excluir</a>
+</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

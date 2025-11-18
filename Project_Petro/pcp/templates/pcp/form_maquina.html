@@ -1,0 +1,21 @@
+{% extends 'pcp/base.html' %}
+{% load static %}
+
+{% block title %}{% if maquina %}Editar Máquina{% else %}Adicionar Máquina{% endif %}{% endblock %}
+
+{% block content %}
+    <h1>{% if maquina %}Editar Máquina{% else %}Adicionar Nova Máquina{% endif %}</h1>
+    
+    <form action="" method="post">
+        {% csrf_token %}
+        <input type="text" name="nome" placeholder="Nome da Máquina" value="{{ maquina.nome }}" required>
+        <input type="text" name="modelo" placeholder="Modelo/Marca" value="{{ maquina.modelo }}">
+        <select name="status" required>
+            <option value="OPERACIONAL" {% if maquina.status == 'OPERACIONAL' %}selected{% endif %}>Operacional</option>
+            <option value="EM_MANUTENCAO" {% if maquina.status == 'EM_MANUTENCAO' %}selected{% endif %}>Em Manutenção</option>
+            <option value="INATIVA" {% if maquina.status == 'INATIVA' %}selected{% endif %}>Inativa</option>
+        </select>
+        <br><br>
+        <button type="submit">Salvar Máquina</button>
+    </form>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends 'pcp/base.html' %}
+
+{% block title %}Detalhes da OP {{ op.numero_op }}{% endblock %}
+
+{% block content %}
+    <div class="content-header">
+        <div>
+            <h1>Ordem de Produção: {{ op.numero_op }}</h1>
+            <h2 style="margin: 0; color: #ccc;">Status: {{ op.get_status_display }}</h2>
+        </div>
+    </div>
+
+    <hr style="border-color: #555; margin: 20px 0;">
+
+    <h2>Itens da Ordem de Produção</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Produto</th>
+                <th>Quantidade</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+       <tbody>
+    {% for item in op.itens.all %}
+    <tr>
+        <td>{{ item.produto.codigo }} - {{ item.produto.descricao }}</td>
+        <td>{{ item.quantidade }}</td>
+        <td class="cell-actions">
+            <a href="{% url 'editar_item_op' item.id %}" class="action-link edit">Editar</a>
+            <a href="{% url 'deletar_item_op' item.id %}" class="action-link delete" onclick="return confirm('Tem certeza que deseja remover este item?');">Excluir</a>
+        </td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="3" style="text-align:center;">Nenhum item adicionado a esta OP.</td>
+    </tr>
+    {% endfor %}
+</tbody>
+    </table>
+
+    <hr style="border-color: #555; margin: 30px 0;">
+
+    <form action="" method="post">
+        {% csrf_token %}
+        <h2>Adicionar Novo Item à OP</h2>
+        <select name="produto_id" required>
+            <option value="" disabled selected>Selecione um Produto</option>
+            {% for produto in produtos_disponiveis %}
+                <option value="{{ produto.id }}">{{ produto }}</option>
+            {% endfor %}
+        </select>
+        <input type="number" name="quantidade" placeholder="Quantidade" required>
+        <button type="submit">Adicionar Item</button>
+    </form>
+
+{% endblock %}

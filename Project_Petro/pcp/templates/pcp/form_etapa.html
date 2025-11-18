@@ -1,0 +1,16 @@
+{% extends 'pcp/base.html' %}
+{% load static %}
+
+{% block title %}Editar Etapa do Roteiro{% endblock %}
+
+{% block content %}
+    <h1>Editar Etapa do Roteiro</h1>
+    <h3>Processo: {{ etapa_roteiro.processo.nome }}</h3>
+
+    <form action="" method="post">
+        {% csrf_token %} <label for="sequencia">Sequência:</label>
+        <input type="number" name="sequencia" value="{{ etapa_roteiro.sequencia }}" required>
+        <br><br>
+        <button type="submit">Salvar Alterações</button>
+    </form>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends 'pcp/base.html' %}
+{% block title %}{% if material %}Editar Material{% else %}Adicionar Material{% endif %}{% endblock %}
+{% block content %}
+    <h1>{% if material %}Editar Material / Peça{% else %}Adicionar Novo Material / Peça{% endif %}</h1>
+    <form action="" method="post">
+        {% csrf_token %}
+        <input type="text" name="descricao" placeholder="Descrição Principal" value="{{ material.descricao }}" required>
+        <input type="text" name="tipo_material" placeholder="Tipo (Ex: Aço Inox 304, Alumínio)" value="{{ material.tipo_material }}" required>
+        <input type="text" name="dimensao_polegada" placeholder="Dimensões em Polegadas (Ex: 1/2, 1/4x2)" value="{{ material.dimensao_polegada }}">
+        <input type="text" name="dimensao_mm" placeholder="Dimensões em Milímetros (Ex: 12.7, 6.35x50.8)" value="{{ material.dimensao_mm }}">
+        <input type="number" step="0.001" name="estoque_atual" placeholder="Estoque Inicial" value="{{ material.estoque_atual }}" required>
+        
+        <label for="formato">Formato:</label>
+        <select name="formato" id="formato" required>
+            <option value="BARRA" {% if material.formato == 'BARRA' %}selected{% endif %}>Barra</option>
+            <option value="CHAPA" {% if material.formato == 'CHAPA' %}selected{% endif %}>Chapa</option>
+            <option value="COMPONENTE" {% if material.formato == 'COMPONENTE' %}selected{% endif %}>Componente Avulso / Peça</option>
+        </select>
+        
+        <label for="unidade_baixa">Unidade de Baixa no Estoque:</label>
+        <select name="unidade_baixa" id="unidade_baixa" required>
+            <option value="KG" {% if material.unidade_baixa == 'KG' %}selected{% endif %}>Quilograma (kg)</option>
+            <option value="METRO" {% if material.unidade_baixa == 'METRO' %}selected{% endif %}>Metro (m)</option>
+            <option value="UNIDADE" {% if material.unidade_baixa == 'UNIDADE' %}selected{% endif %}>Unidade (un)</option>
+        </select>
+        <br><br>
+        <button type="submit">Salvar Material</button>
+    </form>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends 'pcp/base.html' %}
+{% block title %}{% if processo %}Editar Processo{% else %}Adicionar Processo{% endif %}{% endblock %}
+{% block content %}
+    <h1>{% if processo %}Editar Processo{% else %}Adicionar Novo Processo{% endif %}</h1>
+    <form action="" method="post">
+        {% csrf_token %}
+        <input type="text" name="nome" placeholder="Nome do Processo (ex: Torneamento, Montagem)" value="{{ processo.nome }}" required>
+        <textarea name="descricao" placeholder="Descrição opcional do processo" rows="4">{{ processo.descricao }}</textarea>
+        
+        <label for="maquina">Máquina Padrão (Opcional):</label>
+        <select name="maquina_id" id="maquina">
+            <option value="">Nenhuma</option>
+            {% for maquina in maquinas %}
+                <option value="{{ maquina.id }}" {% if processo.maquina.id == maquina.id %}selected{% endif %}>{{ maquina.nome }}</option>
+            {% endfor %}
+        </select>
+        <br><br>
+        <button type="submit">Salvar Processo</button>
+    </form>
+{% endblock %}

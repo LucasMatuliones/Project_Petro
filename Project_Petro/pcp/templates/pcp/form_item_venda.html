@@ -1,0 +1,22 @@
+{% extends 'pcp/base.html' %}
+{% load l10n %}
+
+{% block title %}Editar Item da Venda{% endblock %}
+
+{% block content %}
+    <h1>Editar Item da Venda</h1>
+    <h3>Pedido: {{ item_venda.venda.numero_pedido }}</h3>
+    <h4>Produto: {{ item_venda.produto.codigo }} - {{ item_venda.produto.descricao }}</h4>
+
+    <form action="" method="post">
+        {% csrf_token %}
+        <label for="quantidade">Quantidade:</label>
+        <input type="number" name="quantidade" value="{{ item_venda.quantidade }}" min="1" required style="width: 100px;">
+
+        <label for="preco_unitario">Preço Unitário:</label>
+        <input type="text" name="preco_unitario" value="{{ item_venda.preco_unitario|floatformat:2|localize }}" required style="width: 150px;">
+
+        <br><br>
+        <button type="submit">Salvar Alterações</button>
+    </form>
+{% endblock %}

@@ -1,0 +1,430 @@
+{% extends "pcp/base.html" %}
+{% load static %}
+{% load humanize %} 
+
+{% block title %}Dashboard de Vendas - Petrodidática ERP{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4">
+    
+    <h1 class="mt-4">Dashboard de Vendas</h1>
+    
+    <div class="row">
+        
+        <div class="col-xl-4 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Valor Total Vendido (Líquido)</div>
+                            <div class="h5 mb-0 font-weight-bold">
+                                R$ {{ total_vendido|floatformat:2|intcomma }}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-4 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Pedidos Realizados</div>
+                            <div class="h5 mb-0 font-weight-bold">
+                                {{ num_pedidos }}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-clipboard-list fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-4 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                Ticket Médio</div>
+                            <div class="h5 mb-0 font-weight-bold">
+                                R$ {{ ticket_medio|floatformat:2|intcomma }}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-calculator fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Vendas por Período (Últimos 12 Meses)</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-area" style="height: 250px;">
+                        <canvas id="graficoVendasPeriodo"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Top 10 Itens Mais Vendidos (Qtd)</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-pie-container" style="height: 250px; display: flex; align-items: center; justify-content: center;">
+                        <canvas id="graficoTopItens" style="max-height: 250px;"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Vendas por Vendedor</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-bar" style="height: 250px;">
+                        <canvas id="graficoVendedorCombinado"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    </div>
+{% endblock %}
+
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Configurações globais para cores de texto e borda dos gráficos no tema escuro
+Chart.defaults.color = '#adb5bd'; 
+Chart.defaults.borderColor = '#495057'; 
+
+document.addEventListener("DOMContentLoaded", function() {
+
+    // Helper para formatar moeda brasileira
+    const formatadorBRL = new Intl.NumberFormat('pt-BR', {
+        style: 'currency',
+        currency: 'BRL'
+    });
+
+    // --- Gráfico 1: Vendas por Período (Linha) ---
+    const ctxVendasPeriodo = document.getElementById('graficoVendasPeriodo');
+    if (ctxVendasPeriodo) {
+        new Chart(ctxVendasPeriodo, {
+            type: 'line',
+            data: {
+                labels: {{ meses_labels|safe }},
+                datasets: [{
+                    label: "Valor Vendido (R$)",
+                    lineTension: 0.3,
+                    backgroundColor: "rgba(78, 115, 223, 0.05)",
+                    borderColor: "rgba(78, 115, 223, 1)",
+                    pointRadius: 3,
+                    pointBackgroundColor: "rgba(78, 115, 223, 1)",
+                    pointBorderColor: "rgba(78, 115, 223, 1)",
+                    pointHoverRadius: 3,
+                    pointHoverBackgroundColor: "rgba(78, 115, 223, 1)",
+                    pointHoverBorderColor: "rgba(78, 115, 223, 1)",
+                    pointHitRadius: 10,
+                    pointBorderWidth: 2,
+                    data: {{ meses_data|safe }},
+                }],
+            },
+            options: {
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        ticks: {
+                            callback: function(value, index, values) {
+                                return formatadorBRL.format(value);
+                            }
+                        }
+                    }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.dataset.label || '';
+                                if (label) {
+                                    label += ': ';
+                                }
+                                if (context.parsed.y !== null) {
+                                    label += formatadorBRL.format(context.parsed.y);
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // --- Gráfico 2: Top 10 Itens Mais Vendidos (Rosca/Doughnut) ---
+    const ctxTopItens = document.getElementById('graficoTopItens');
+    if (ctxTopItens) {
+        new Chart(ctxTopItens, {
+            type: 'doughnut',
+            data: {
+                labels: {{ top_itens_labels|safe }},
+                datasets: [{
+                    data: {{ top_itens_data|safe }},
+                    backgroundColor: ['#4e73df', '#1cc88a', '#36b9cc', '#f6c23e', '#e74a3b', '#858796', '#5a5c69', '#d1d3e2', '#f8f9fc', '#bdc3c7'],
+                    hoverBackgroundColor: ['#2e59d9', '#17a673', '#2c9faf', '#dda20a', '#c0392b', '#60616f', '#4e4f5c', '#b0b2c6', '#e0e1e3', '#95a5a6'],
+                    hoverBorderColor: "rgba(234, 236, 244, 1)",
+                }],
+            },
+            options: {
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'bottom',
+                        labels: {
+                            color: '#adb5bd' 
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.label || '';
+                                if (label) {
+                                    label += ': ';
+                                }
+                                if (context.parsed !== null) {
+                                    label += context.parsed + ' Unid.';
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                }
+            },
+        });
+    }
+
+    // --- Gráfico 3: Vendas por Vendedor (Combinado Valor e Pedidos) ---
+    const ctxVendedorCombinado = document.getElementById('graficoVendedorCombinado');
+    if (ctxVendedorCombinado) {
+        new Chart(ctxVendedorCombinado, {
+            type: 'bar', // Tipo de gráfico de barras
+            data: {
+                labels: {{ vendedores_labels|safe }},
+                datasets: [
+                    {
+                        label: 'Valor Total (R$)',
+                        data: {{ vendedores_data_valor|safe }},
+                        backgroundColor: '#4e73df', // Cor para o valor
+                        borderColor: '#4e73df',
+                        borderWidth: 1,
+                        yAxisID: 'y' // Associa ao eixo Y primário
+                    },
+                    {
+                        label: 'Nº de Pedidos',
+                        data: {{ vendedores_data_pedidos|safe }},
+                        backgroundColor: '#1cc88a', // Cor para a quantidade
+                        borderColor: '#1cc88a',
+                        borderWidth: 1,
+                        yAxisID: 'y1' // Associa ao eixo Y secundário
+                    }
+                ]
+            },
+            options: {
+                maintainAspectRatio: false,
+                indexAxis: 'y', // Isso faz as barras serem horizontais
+                scales: {
+                    x: { // Eixo X é o de quantidade/valor agora
+                        beginAtZero: true,
+                        position: 'top', // Move os rótulos do eixo X para cima
+                        ticks: {
+                            callback: function(value) {
+                                return value > 1000 ? formatadorBRL.format(value) : value; // Formata se for valor
+                            }
+                        }
+                    },
+                    y: { // Eixo Y para Valor
+                        type: 'linear',
+                        position: 'bottom', 
+                        grid: {
+                            drawOnChartArea: false, 
+                        },
+                        ticks: {
+                            callback: function(value) {
+                                return formatadorBRL.format(value);
+                            }
+                        }
+                    },
+                    y1: { // Segundo eixo Y para Pedidos (oculto visualmente)
+                        type: 'linear',
+                        position: 'right', 
+                        grid: {
+                            drawOnChartArea: false,
+                        },
+                        ticks: {
+                            stepSize: 1,
+                            display: false, 
+                        },
+                        title: {
+                            display: false,
+                            text: 'Pedidos'
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'bottom',
+                        labels: {
+                            color: '#adb5bd'
+                        }
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false,
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.dataset.label || '';
+                                if (label) {
+                                    label += ': ';
+                                }
+                                if (context.dataset.yAxisID === 'y') { 
+                                    label += formatadorBRL.format(context.parsed.x); // x é o valor da barra horizontal
+                                } else if (context.dataset.yAxisID === 'y1') { 
+                                    label += context.parsed.x + ' pedidos';
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+});
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // --- 1. CONFIGURAÇÃO DE DADOS ---
+    const labelsVend = JSON.parse('{{ labels_vendedor|safe }}');
+    const dataVendValor = JSON.parse('{{ data_vendedor_valor|safe }}');
+    const dataVendQtd = JSON.parse('{{ data_vendedor_qtd|safe }}');
+    const labelsItens = JSON.parse('{{ labels_itens|safe }}');
+    const dataItens = JSON.parse('{{ data_itens|safe }}');
+    const labelsMes = JSON.parse('{{ labels_mes|safe }}');
+    const dataMes = JSON.parse('{{ data_mes|safe }}');
+
+    const gridColors = ['#FBCA19', '#3498db', '#e74c3c', '#2ecc71', '#9b59b6']; // Cores para os gráficos
+
+    // --- 2. GRÁFICO: Vendas por Período (Linha) ---
+    new Chart(document.getElementById('vendasPeriodoChart'), {
+        type: 'line',
+        data: {
+            labels: labelsMes,
+            datasets: [{
+                label: 'Valor Total (R$)',
+                data: dataMes,
+                backgroundColor: 'rgba(251, 202, 25, 0.4)',
+                borderColor: '#FBCA19',
+                borderWidth: 2,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: { beginAtZero: true, ticks: { color: '#f4f4f4', callback: (v) => 'R$ ' + v } },
+                x: { ticks: { color: '#f4f4f4' } }
+            },
+            plugins: { legend: { labels: { color: '#f4f4f4' } } }
+        }
+    });
+
+    // --- 3. GRÁFICO: Itens Mais Vendidos (Horizontal Bar) ---
+    new Chart(document.getElementById('itensMaisVendidosChart'), {
+        type: 'bar',
+        data: {
+            labels: labelsItens,
+            datasets: [{
+                label: 'Quantidade Total Vendida',
+                data: dataItens,
+                backgroundColor: '#e74c3c', // Vermelho
+            }]
+        },
+        options: {
+            indexAxis: 'y', // Barras horizontais
+            responsive: true,
+            scales: {
+                x: { beginAtZero: true, ticks: { color: '#f4f4f4' } },
+                y: { ticks: { color: '#f4f4f4' } }
+            },
+            plugins: { legend: { display: false } }
+        }
+    });
+
+    // --- 4. GRÁFICO: Vendas por Vendedor (Valor Total - Bar) ---
+    new Chart(document.getElementById('vendasVendedorChart'), {
+        type: 'bar',
+        data: {
+            labels: labelsVend,
+            datasets: [{
+                label: 'Valor Final Vendido (R$)',
+                data: dataVendValor,
+                backgroundColor: gridColors[1], // Azul
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: { beginAtZero: true, ticks: { color: '#f4f4f4', callback: (v) => 'R$ ' + v } },
+                x: { ticks: { color: '#f4f4f4' } }
+            },
+            plugins: { legend: { display: false } }
+        }
+    });
+
+    // --- 5. GRÁFICO: Vendas por Vendedor (Quantidade - Bar) ---
+    new Chart(document.getElementById('qtdVendasVendedorChart'), {
+        type: 'bar',
+        data: {
+            labels: labelsVend,
+            datasets: [{
+                label: 'Total de Pedidos',
+                data: dataVendQtd,
+                backgroundColor: gridColors[3], // Verde
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: { beginAtZero: true, ticks: { color: '#f4f4f4' } },
+                x: { ticks: { color: '#f4f4f4' } }
+            },
+            plugins: { legend: { display: false } }
+        }
+    });
+</script>
+{% endblock %}

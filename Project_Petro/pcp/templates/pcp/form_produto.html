@@ -1,0 +1,12 @@
+{% extends 'pcp/base.html' %}
+{% block title %}{% if produto %}Editar Produto{% else %}Adicionar Produto{% endif %}{% endblock %}
+{% block content %}
+    <h1>{% if produto %}Editar Produto{% else %}Adicionar Novo Produto{% endif %}</h1>
+    <form action="" method="post">
+        {% csrf_token %}
+        <input type="text" name="codigo" placeholder="Código do Produto (ex: MVV-50)" value="{{ produto.codigo }}" required>
+        <input type="text" name="descricao" placeholder="Descrição Completa do Produto" value="{{ produto.descricao }}" required>
+        <br><br>
+        <button type="submit">Salvar Produto</button>
+    </form>
+{% endblock %}

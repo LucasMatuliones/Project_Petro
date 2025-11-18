@@ -1,0 +1,33 @@
+{% extends 'pcp/base.html' %}
+{% block title %}Cadastro de Produtos Fabricados{% endblock %}
+
+{% block content %}
+    <div class="content-header">
+        <h1>Cadastro de Produtos Fabricados</h1>
+        <a href="{% url 'novo_produto' %}" class="btn">Adicionar Novo Produto</a>
+    </div>
+
+    <table>
+        <thead>
+    <tr>
+        <th>Código</th>
+        <th>Descrição</th>
+        <th>Estoque Atual</th> <th>Ações</th>
+    </tr>
+</thead>
+        <tbody>
+            {% for produto in produtos %}
+            <tr>
+                <td>{{ produto.codigo }}</td>
+                <td>{{ produto.descricao }}</td>
+                 <td>{{ produto.estoque_atual }}</td> <td class="cell-actions">
+                <td class="cell-actions">
+                    <a href="{% url 'ver_estrutura' produto.id %}" class="action-link">Estrutura</a>
+                    <a href="{% url 'editar_produto' produto.id %}" class="action-link edit">Editar</a>
+                    <a href="{% url 'deletar_produto' produto.id %}" class="action-link delete" onclick="return confirm('Tem certeza?');">Excluir</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

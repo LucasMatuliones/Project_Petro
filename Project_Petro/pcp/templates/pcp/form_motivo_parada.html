@@ -1,0 +1,11 @@
+{% extends 'pcp/base.html' %}
+{% block title %}Adicionar Motivo de Parada{% endblock %}
+{% block content %}
+    <h1>Adicionar Novo Motivo de Parada</h1>
+    <form action="" method="post">
+        {% csrf_token %}
+        <input type="text" name="motivo" placeholder="Ex: Falta de material, Manutenção, etc." required>
+        <br><br>
+        <button type="submit">Salvar Motivo</button>
+    </form>
+{% endblock %}

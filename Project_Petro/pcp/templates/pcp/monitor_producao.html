@@ -1,0 +1,35 @@
+{% extends 'pcp/base.html' %}
+{% load static %}
+
+{% block title %}Monitor de Produção{% endblock %}
+
+{% block content %}
+    <div class="content-header">
+        <h1>Monitor de Produção em Tempo Real</h1>
+    </div>
+
+    <div class="card-container">
+        {% for apontamento in apontamentos_ativos %}
+            <div class="card {% if apontamento.status == 'PAUSADO' %}is-paused{% endif %}">
+                <div class="card-header">
+                    <strong>OP: {{ apontamento.ordem_producao.numero_op }}</strong>
+                    <span>{{ apontamento.roteiro.estrutura.produto_pai.codigo }}</span>
+                </div>
+                <div class="card-body">
+                    <p><strong>Processo:</strong> {{ apontamento.roteiro.processo.nome }}</p>
+                    <p><strong>Operador:</strong> {{ apontamento.operador.username }}</p>
+                    <p><strong>Início:</strong> {{ apontamento.data_hora_inicio|date:"d/m/Y H:i" }} (há {{ apontamento.data_hora_inicio|timesince }})</p>
+                </div>
+                <div class="card-footer">
+                    {% if apontamento.status == 'PAUSADO' %}
+                        PAUSADO - Motivo: {{ apontamento.paradas.last.motivo.motivo }}
+                    {% else %}
+                        EM ANDAMENTO
+                    {% endif %}
+                </div>
+            </div>
+        {% empty %}
+            <p>Nenhuma atividade em andamento no chão de fábrica no momento.</p>
+        {% endfor %}
+    </div>
+{% endblock %}

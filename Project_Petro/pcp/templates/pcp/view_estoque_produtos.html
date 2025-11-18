@@ -1,0 +1,30 @@
+{% extends 'pcp/base.html' %}
+{% block title %}Estoque de Produtos Acabados{% endblock %}
+{% block content %}
+    <div class="content-header">
+        <h1>Estoque de Produtos Acabados</h1>
+        <form method="get" style="margin: 0;">
+            <input type="text" name="q" value="{{ search_query }}" placeholder="Pesquisar por código ou descrição...">
+            <button type="submit">Pesquisar</button>
+        </form>
+    </div>
+
+    <div class="inventory-card-container">
+        {% for produto in produtos %}
+            <div class="inventory-card {% if produto.estoque_atual <= 0 %}low-stock{% endif %}">
+                <div class="inventory-card-header">
+                    <strong>{{ produto.codigo }}</strong>
+                </div>
+                <div class="inventory-card-body">
+                    <h2>{{ produto.estoque_atual }}</h2>
+                    <small>Unidades</small>
+                </div>
+                <div class="inventory-card-footer">
+                    {{ produto.descricao }}
+                </div>
+            </div>
+        {% empty %}
+            <p>Nenhum produto encontrado.</p>
+        {% endfor %}
+    </div>
+{% endblock %}

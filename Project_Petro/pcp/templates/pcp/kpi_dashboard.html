@@ -1,0 +1,147 @@
+{% extends 'pcp/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard de Indicadores (KPIs){% endblock %}
+
+{% block content %}
+    <div class="content-header">
+        <h1>Dashboard de Indicadores de Produção (KPIs)</h1>
+    </div>
+
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <h2>Tempo Médio por Processo</h2>
+            <canvas id="tempoMedioChart"></canvas>
+        </div>
+        <div class="kpi-card">
+            <h2>Principais Motivos de Parada (Tempo Total)</h2>
+            <canvas id="motivosParadaChart"></canvas>
+        </div>
+        <div class="kpi-card">
+            <h2>Taxa de Refugo por Produto (%)</h2>
+            <canvas id="taxaRefugoChart"></canvas>
+        </div>
+    </div>
+
+   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        // Pega os dados que o Django enviou (convertidos de JSON)
+        const labelsTempo = JSON.parse('{{ labels_tempo_medio|safe }}');
+        const dataTempo = JSON.parse('{{ data_tempo_medio|safe }}');
+
+        // Configuração do Gráfico de Tempo Médio
+        const ctxTempo = document.getElementById('tempoMedioChart').getContext('2d');
+        const tempoMedioChart = new Chart(ctxTempo, {
+            type: 'bar', // Tipo de gráfico: barras
+            data: {
+                labels: labelsTempo, // Nomes dos processos no eixo X
+                datasets: [{
+                    label: 'Tempo Médio (minutos)',
+                    data: dataTempo, // Valores (tempo em minutos) para cada barra
+                    backgroundColor: '#FBCA19', // Cor das barras (nosso amarelo)
+                    borderColor: '#eab50f',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                scales: {
+                    y: {
+                        beginAtZero: true, // Começa o eixo Y no zero
+                        ticks: { color: '#f4f4f4' } // Cor dos números no eixo Y
+                    },
+                    x: {
+                        ticks: { color: '#f4f4f4' } // Cor dos nomes dos processos no eixo X
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false // Esconde a legenda (só temos uma barra mesmo)
+                    }
+                }
+            }
+        });
+        const labelsMotivos = JSON.parse('{{ labels_motivos_parada|safe }}');
+        const dataMotivos = JSON.parse('{{ data_motivos_parada|safe }}');
+
+        // Configuração do Gráfico de Pizza
+        const ctxMotivos = document.getElementById('motivosParadaChart').getContext('2d');
+        const motivosParadaChart = new Chart(ctxMotivos, {
+            type: 'pie', // Tipo de gráfico: pizza
+            data: {
+                labels: labelsMotivos, // Nomes dos motivos
+                datasets: [{
+                    label: 'Tempo Total Parado (minutos)',
+                    data: dataMotivos, // Valores (tempo em minutos) para cada fatia
+                    backgroundColor: [ // Define cores diferentes para cada fatia
+                        'rgba(251, 202, 25, 0.8)', // Amarelo
+                        'rgba(231, 76, 60, 0.8)', // Vermelho
+                        'rgba(52, 152, 219, 0.8)', // Azul
+                        'rgba(155, 89, 182, 0.8)', // Roxo
+                        'rgba(46, 204, 113, 0.8)', // Verde
+                        'rgba(243, 156, 18, 0.8)', // Laranja
+                        'rgba(149, 165, 166, 0.8)' // Cinza
+                        // Adicione mais cores se tiver muitos motivos
+                    ],
+                    borderColor: '#333', // Cor da borda das fatias
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'top', // Posição da legenda
+                        labels: {
+                            color: '#f4f4f4' // Cor do texto da legenda
+                        }
+                    }
+                }
+            }
+        });
+        // --- Fim do Código do Gráfico 2 ---
+
+   const labelsRefugo = JSON.parse('{{ labels_taxa_refugo|safe }}');
+        const dataRefugo = JSON.parse('{{ data_taxa_refugo|safe }}');
+
+        // Configuração do Gráfico de Barras Horizontais
+        const ctxRefugo = document.getElementById('taxaRefugoChart').getContext('2d');
+        const taxaRefugoChart = new Chart(ctxRefugo, {
+            type: 'bar', // Tipo de gráfico: barras
+            data: {
+                labels: labelsRefugo, // Códigos dos produtos
+                datasets: [{
+                    label: 'Taxa de Refugo (%)',
+                    data: dataRefugo, // Valores (percentual) para cada produto
+                    backgroundColor: 'rgba(231, 76, 60, 0.8)', // Vermelho
+                    borderColor: '#c0392b',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                indexAxis: 'y', // <-- Isso faz as barras ficarem horizontais
+                scales: {
+                    x: { // Eixo X (Percentual)
+                        beginAtZero: true,
+                        max: 100, // Limita o eixo X a 100%
+                        ticks: { 
+                            color: '#f4f4f4',
+                            callback: function(value) { return value + "%" } // Adiciona o %
+                        } 
+                    },
+                    y: { // Eixo Y (Produtos)
+                        ticks: { color: '#f4f4f4' } 
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false 
+                    }
+                }
+            }
+        });
+        // --- Fim do Código do Gráfico 3 ---
+
+    </script>
+
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends 'pcp/base.html' %}
+{% block title %}Cadastro de Materiais{% endblock %}
+
+{% block content %}
+    <h1>Cadastro de Materiais e Peças</h1>
+    <a href="{% url 'novo_material' %}" class="btn" style="display: inline-block; width: auto; margin-bottom: 20px;">Adicionar Novo Material</a>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>Descrição</th>
+                <th>Tipo</th>
+                <th>Formato</th>
+                <th>Dimensões (pol)</th>
+                <th>Estoque Atual</th>
+                <th>Unidade</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for material in materiais %}
+            <tr>
+                <td>{{ material.descricao }}</td>
+                <td>{{ material.tipo_material }}</td>
+                <td>{{ material.get_formato_display }}</td>
+                <td>{{ material.dimensao_polegada }}</td>
+                <td>{{ material.estoque_atual }}</td>
+                <td>{{ material.get_unidade_baixa_display }}</td>
+                <td>
+                <a href="{% url 'editar_material' material.id %}" class="action-link edit">Editar</a>
+                <a href="{% url 'deletar_material' material.id %}" class="action-link delete" onclick="return confirm('Tem certeza?');">Excluir</a>
+</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" style="text-align:center;">Nenhum material cadastrado.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

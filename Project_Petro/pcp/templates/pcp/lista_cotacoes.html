@@ -1,0 +1,36 @@
+{% extends 'pcp/base.html' %}
+{% load l10n %} {% block title %}Cotações{% endblock %}
+{% block content %}
+    <div class="content-header">
+        <h1>Cotações</h1>
+        <a href="{% url 'nova_cotacao' %}" class="btn">Nova Cotação</a>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>Número</th>
+                <th>Cliente</th>
+                <th>Data</th>
+                <th>Valor Total</th>
+                <th>Status</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for cotacao in cotacoes %}
+            <tr>
+                <td>{{ cotacao.numero_cotacao }}</td>
+                <td>{{ cotacao.cliente.nome_razao_social }}</td>
+                <td>{{ cotacao.data_cotacao|date:"d/m/Y" }}</td>
+                <td>R$ {{ cotacao.valor_total|floatformat:2|localize}}</td>
+                <td>{{ cotacao.get_status_display }}</td>
+                <td class="cell-actions">
+                    <a href="{% url 'detalhes_cotacao' cotacao.id %}" class="action-link edit">Ver/Editar Itens</a>
+                    </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" style="text-align:center;">Nenhuma cotação encontrada.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

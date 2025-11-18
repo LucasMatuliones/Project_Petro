@@ -1,0 +1,68 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta name="description" content="" />
+    <meta name="author" content="" />
+
+    <title>{% block title %}Petrodidática ERP{% endblock %}</title>
+
+    <link href="{% static 'css/style.css' %}" rel="stylesheet" />
+    <script src="https://use.fontawesome.com/releases/v6.3.0/js/all.js" crossorigin="anonymous"></script>
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <header class="top-nav">
+    <a href="{% url 'homepage' %}" title="Voltar para a Página Inicial">
+        <img class="logo-nav" src="{% static 'images/logo_petro.png' %}" alt="Logo Petrodidática">
+    </a>
+    <nav>
+        <a href="{% url 'dashboard' %}" class="dropbtn">Dashboard PCP</a>
+
+        <div class="dropdown">
+            <button class="dropbtn">Produção ▾</button>
+            <div class="dropdown-content">
+                <a href="{% url 'liberar_op_lista' %}">Liberar OPs</a>
+                <a href="{% url 'lista_op_producao' %}">Chão de Fábrica</a>
+                <a href="{% url 'monitor_producao' %}">Monitor em Tempo Real</a>
+                <a href="{% url 'kpi_dashboard' %}">Indicadores (KPIs)</a>
+            </div>
+        </div>
+
+        <div class="dropdown">
+            <button class="dropbtn">Cadastros ▾</button>
+            <div class="dropdown-content">
+                <a href="{% url 'lista_clientes' %}">Clientes</a> 
+                <a href="{% url 'lista_produtos' %}">Produtos</a>
+                <a href="{% url 'lista_maquinas' %}">Máquinas</a>
+                <a href="{% url 'lista_materiais' %}">Materiais</a>
+                <a href="{% url 'lista_produtos' %}">Produtos</a>
+                <a href="{% url 'lista_processos' %}">Processos</a>
+                <a href="{% url 'lista_motivos_parada' %}">Motivos de Parada</a>
+                <a href="{% url 'lista_motivos_refugo' %}">Motivos de Refugo</a>
+            </div>
+        </div>
+    </nav>
+</header>
+
+    <main class="content-with-top-nav">
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+        <script src="{% static 'js/scripts.js' %}"></script>
+{% block extra_js %}
+{% endblock %}
+</body>
+</html>

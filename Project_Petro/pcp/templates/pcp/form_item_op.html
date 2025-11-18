@@ -1,0 +1,16 @@
+{% extends 'pcp/base.html' %}
+
+{% block title %}Editar Item da OP{% endblock %}
+
+{% block content %}
+    <h1>Editar Item da OP: {{ item_op.ordem_producao.numero_op }}</h1>
+    <h3>Produto: {{ item_op.produto.codigo }} - {{ item_op.produto.descricao }}</h3>
+
+    <form action="" method="post">
+        {% csrf_token %}
+        <label for="quantidade">Quantidade:</label>
+        <input type="number" name="quantidade" value="{{ item_op.quantidade }}" required>
+        <br><br>
+        <button type="submit">Salvar Alterações</button>
+    </form>
+{% endblock %}

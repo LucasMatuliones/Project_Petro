@@ -1,0 +1,31 @@
+{% extends 'pcp/base.html' %}
+{% block title %}Estoque de Materiais{% endblock %}
+{% block content %}
+    <div class="content-header">
+        <h1>Estoque de Materiais</h1>
+        <form method="get" style="margin: 0;">
+            <input type="text" name="q" value="{{ search_query }}" placeholder="Pesquisar por descrição ou tipo..." style="width: 300px; display: inline-block;">
+            <button type="submit">Pesquisar</button>
+        </form>
+    </div>
+
+    <div class="inventory-card-container">
+        {% for material in materiais %}
+            <div class="inventory-card {% if material.estoque_atual <= 0 %}low-stock{% endif %}">
+                <div class="inventory-card-header">
+                    <strong>{{ material.descricao }}</strong>
+                    <span>{{ material.tipo_material }}</span>
+                </div>
+                <div class="inventory-card-body">
+                    <h2>{{ material.estoque_atual|stringformat:".2f" }}</h2>
+                    <small>{{ material.get_unidade_baixa_display }}</small>
+                </div>
+                <div class="inventory-card-footer">
+                    {{ material.dimensao_polegada }}
+                </div>
+            </div>
+        {% empty %}
+            <p>Nenhum material encontrado.</p>
+        {% endfor %}
+    </div>
+{% endblock %}

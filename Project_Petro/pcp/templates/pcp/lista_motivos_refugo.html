@@ -1,0 +1,16 @@
+{% extends 'pcp/base.html' %}
+{% block title %}Motivos de Refugo{% endblock %}
+{% block content %}
+    <div class="content-header">
+        <h1>Cadastro de Motivos de Refugo</h1>
+        <a href="{% url 'novo_motivo_refugo' %}" class="btn">Adicionar Novo Motivo</a>
+    </div>
+    <table>
+        <thead><tr><th>Motivo</th></tr></thead>
+        <tbody>
+            {% for motivo in motivos %}
+            <tr><td>{{ motivo.motivo }}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends 'pcp/base.html' %}
+{% load static %} {% load l10n %} {% block title %}Detalhes Cotação {{ cotacao.numero_cotacao }}{% endblock %}
+
+{% block content %}
+    <div class="content-header">
+         <div>
+            <h1>Cotação: {{ cotacao.numero_cotacao }}</h1>
+            <h2 style="margin: 0; color: #ccc;">Cliente: {{ cotacao.cliente.nome_razao_social }} | Vendedor: {{ cotacao.vendedor.username }} | Status: {{ cotacao.get_status_display }}</h2>
+        </div>
+        <span style="font-size: 1.5em; font-weight: bold;">Valor Total: R$ {{ cotacao.valor_total|floatformat:2 }}</span>
+    </div>
+    
+    {% if cotacao.status == 'ABERTA' %}
+    <div class="cell-actions" style="margin-bottom: 20px;">
+        <a href="{% url 'aprovar_cotacao' cotacao.id %}" class="btn" style="background-color: #2ecc71;" onclick="return confirm('Tem certeza que deseja APROVAR esta cotação?');">Aprovar Cotação</a>
+        <a href="{% url 'cancelar_cotacao' cotacao.id %}" class="btn" style="background-color: #e74c3c;" onclick="return confirm('Tem certeza que deseja CANCELAR esta cotação?');">Cancelar Cotação</a>
+    {% elif cotacao.status == 'APROVADA' %}
+        <a href="{% url 'gerar_venda_de_cotacao' cotacao.id %}" class="btn" style="background-color: #3498db;" onclick="return confirm('Gerar Pedido de Venda a partir desta Cotação Aprovada?');">Gerar Venda</a>
+        {% elif cotacao.status == 'CANCELADA' %}
+        <span style="color: #e74c3c; font-weight: bold;">Cotação Cancelada</span>
+        {% endif %}
+        </div>  
+    <hr style="border-color: #555; margin: 20px 0;">
+    <h2>Itens da Cotação</h2>
+    <table>
+       <thead>
+           <tr>
+               <th>Produto</th>
+               <th>Quantidade</th>
+               <th>Preço Unitário</th>
+               <th>Preço Total</th>
+               <th>Ações</th>
+           </tr>
+       </thead>
+       <tbody>
+            {% for item in cotacao.itens_cotacao.all %} <tr>
+                <td>{{ item.produto.codigo }} - {{ item.produto.descricao }}</td>
+                <td>{{ item.quantidade }}</td>
+                <td>R$ {{ item.preco_unitario|floatformat:2|localize}}</td>
+                <td>R$ {{ item.preco_total_item|floatformat:2 }}</td>
+                <td class="cell-actions">
+                    <a href="#" class="action-link edit">Editar</a> <a href="#" class="action-link delete">Excluir</a> </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" style="text-align:center;">Nenhum item adicionado ainda.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <hr style="border-color: #555; margin: 30px 0;">
+    <h2>Adicionar Item</h2>
+    <form action="{% url 'detalhes_cotacao' cotacao.id %}" method="post"> {% csrf_token %}
+         <select name="produto_id" required>
+             <option value="" disabled selected>Selecione um Produto...</option>
+             {% for p in produtos_disponiveis %}
+             <option value="{{ p.id }}">{{ p }}</option>
+             {% endfor %}
+         </select>
+         <input type="number" name="quantidade" placeholder="Quantidade" required style="width: 100px;">
+         <input type="text" name="preco_unitario" placeholder="Preço Unitário (ex: 123.45)" required style="width: 200px;">
+         <button type="submit">Adicionar Item</button>
+    </form>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends 'pcp/base.html' %}
+{% load static %}
+{% load pcp_extras %}
+
+{% block title %}Produção OP {{ op.numero_op }}{% endblock %}
+
+{% block content %}
+    <div class="content-header">
+        <div>
+            <h1>OP: {{ op.numero_op }}</h1>
+            <h2 style="margin: 0; color: #ccc;">Status: {{ op.get_status_display }}</h2>
+        </div>
+    </div>
+
+    <hr style="border-color: #555; margin: 20px 0;">
+
+    <h2>Roteiro de Produção e Bipagem</h2>
+
+    {% for item_op in op.itens.all %}
+        <div style="border: 1px solid #555; border-radius: 5px; margin-bottom: 25px;">
+            <h3 style="background-color: #222; color: #FBCA19; padding: 10px; margin: 0; border-top-left-radius: 5px; border-top-right-radius: 5px;">
+                Item: {{ item_op.quantidade }}x {{ item_op.produto.codigo }} - {{ item_op.produto.descricao }}
+            </h3>
+
+            <div style="padding: 15px;">
+            {% for item_estrutura in item_op.produto.componentes.all %}
+                <div style="background-color: #4a4a4a; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+                    <h4>Componente: {{ item_estrutura.componente.descricao }} {% if item_estrutura.componente.dimensao_polegada %}[{{ item_estrutura.componente.dimensao_polegada }}]{% endif %}</h4>
+
+                    <table style="margin-top: 10px;">
+                        <thead>
+                            <tr>
+                                <th style="width: 10%;">Sequência</th>
+                                <th>Processo</th>
+                                <th style="width: 20%;">Máquina Padrão</th>
+                                <th style="width: 20%;">Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for etapa in item_estrutura.roteiro.all %}
+                            <tr>
+                                <td>{{ etapa.sequencia }}</td>
+                                <td>{{ etapa.processo.nome }}</td>
+                                <td>{% if etapa.processo.maquina %}{{ etapa.processo.maquina.nome }}{% else %}N/A{% endif %}</td>
+                                <td class="cell-actions">
+                                    {% with status_info=status_etapas|get_item:etapa.id %}
+                                        {% if status_info.status == 'Em Andamento' %}
+                                            <a href="{% url 'pausar_apontamento' status_info.apontamento_id %}" class="action-link" style="background-color: #f39c12;">Pausar</a>
+                                            <a href="{% url 'finalizar_apontamento' op.id status_info.apontamento_id %}" class="action-link delete">Finalizar</a>
+                                        {% elif status_info.status == 'Pausado' %}
+                                            <a href="{% url 'retomar_apontamento' status_info.apontamento_id %}" class="action-link" style="background-color: #2ecc71;">Retomar</a>
+                                        {% elif status_info.status == 'Concluído' %}
+                                            <span style="color: lightgreen;">Concluído ✔</span>
+                                        {% else %}
+                                            <a href="{% url 'iniciar_apontamento' op.id etapa.id %}" class="action-link edit">Iniciar</a>
+                                        {% endif %}
+                                    {% endwith %}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="4" style="text-align:center;">Nenhuma etapa de roteiro cadastrada para este componente.</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% empty %}
+                <p>Nenhum componente cadastrado na estrutura deste produto.</p>
+            {% endfor %}
+            </div>
+        </div>
+    {% empty %}
+        <p>Nenhum item adicionado a esta OP ainda. Adicione itens na tela de 'Detalhes da OP'.</p>
+    {% endfor %}
+
+    <hr style="border-color: #555; margin: 30px 0;">
+    <h2>Apontamento de Qualidade (Finalização dos Itens)</h2>
+
+    {% for item_op in op.itens.all %}
+        {% if item_op.id in itens_prontos_qualidade %}
+            <div class="card-body">
+                <p><strong>Item pronto para finalização:</strong> {{ item_op.produto }}</p>
+                <a href="{% url 'apontar_qualidade_item' item_op.id %}" class="btn">Apontar Qualidade</a>
+            </div>
+        {% endif %}
+    {% endfor %}
+{% endblock %}

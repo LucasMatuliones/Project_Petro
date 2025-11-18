@@ -1,0 +1,36 @@
+{% extends 'pcp/base.html' %}
+
+{% block title %}Liberação de OPs{% endblock %}
+
+{% block content %}
+    <div class="content-header">
+        <h1>Ordens de Produção a Liberar</h1>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Número da OP</th>
+                <th>Produto</th>
+                <th>Quantidade</th>
+                <th>Ação</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for op in ops_para_liberar %}
+            <tr>
+                <td>{{ op.numero_op }}</td>
+                <td>{{ op.produto }}</td>
+                <td>{{ op.quantidade }}</td>
+                <td class="cell-actions">
+                    <a href="{% url 'liberar_op_executar' op.id %}" class="action-link edit">Liberar</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4" style="text-align:center;">Nenhuma Ordem de Produção aguardando liberação.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

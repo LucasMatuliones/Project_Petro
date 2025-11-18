@@ -1,0 +1,66 @@
+{% extends 'pcp/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard de Produção{% endblock %}
+
+{% block content %}
+    <div class="content-header">
+        <h1>Dashboard de Ordens de Produção</h1>
+    </div>
+
+    <form action="" method="post">
+        {% csrf_token %}
+        <h2>Criar Nova Ordem de Produção</h2>
+        <input type="text" name="numero_op" placeholder="Número da OP (ex: OP-2025-001)" required>
+        <button type="submit">Criar OP</button>
+    </form>
+
+    <hr style="border-color: #555; margin: 30px 0;">
+
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 20%;">Número da OP</th>
+                <th>Itens da OP (Produto e Quantidade)</th>
+                <th style="width: 20%;">Status</th>
+                <th style="width: 15%;">Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for op in ordens %}
+            <tr>
+                <td>{{ op.numero_op }}</td>
+                <td>
+                    <ul style="margin: 0; padding-left: 20px;">
+                        {% for item in op.itens.all %}
+                            <li>{{ item.quantidade }}x {{ item.produto.codigo }} - {{ item.produto.descricao }}</li>
+                        {% empty %}
+                            <li>Nenhum item adicionado a esta OP.</li>
+                        {% endfor %}
+                    </ul>
+                </td>
+                <td>{{ op.get_status_display }}</td>
+                <td class="cell-actions">
+    {% if op.status == 'CONCLUIDA' %}
+        <a href="{% url 'registrar_estoque_op' op.id %}" class="action-link" style="background-color: #2ecc71;" onclick="return confirm('Confirmar entrada no estoque dos itens desta OP?');">Dar Entrada no Estoque</a>
+    {% elif op.status == 'FECHADA' %}
+        <span style="color: grey;">Estoque Lançado</span>
+    {% elif op.status == 'CANCELADA' %}
+        <span style="color: #e74c3c;">Cancelada</span>
+    {% else %} {# Para status AGUARDANDO, LIBERADA ou EM_ANDAMENTO #}
+        <a href="{% url 'detalhes_op' op.id %}" class="action-link edit">Detalhes</a>
+        {% if op.status == 'EM_ANDAMENTO' %}
+            <a href="{% url 'cancelar_op' op.id %}" class="action-link delete" onclick="return confirm('Tem certeza que deseja cancelar esta OP?');">Cancelar</a>
+        {% endif %}
+    {% endif %}
+</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4" style="text-align:center;">Nenhuma ordem de produção encontrada.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends 'pcp/base.html' %}
+{% load static %}
+
+{% block title %}Chão de Fábrica - OPs Liberadas{% endblock %}
+
+{% block content %}
+    <div class="content-header">
+        <h1>Chão de Fábrica: OPs Liberadas</h1>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 20%;">Número da OP</th>
+                <th>Itens da OP (Produto e Quantidade)</th> <th style="width: 15%;">Ação</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for op in ops_em_producao %}
+            <tr>
+                <td>{{ op.numero_op }}</td>
+                <td>
+                    <ul style="margin: 0; padding-left: 20px;">
+                        {% for item in op.itens.all %}
+                            <li>{{ item.quantidade }}x {{ item.produto.codigo }} - {{ item.produto.descricao }}</li>
+                        {% empty %}
+                            <li>Nenhum item adicionado a esta OP.</li>
+                        {% endfor %}
+                    </ul>
+                </td>
+                <td class="cell-actions">
+                    <a href="{% url 'detalhe_op_producao' op.id %}" class="action-link edit">Iniciar Produção</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="3" style="text-align:center;">Nenhuma Ordem de Produção liberada no momento.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

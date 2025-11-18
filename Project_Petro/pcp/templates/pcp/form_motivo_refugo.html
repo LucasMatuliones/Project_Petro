@@ -1,0 +1,11 @@
+{% extends 'pcp/base.html' %}
+{% block title %}Adicionar Motivo de Refugo{% endblock %}
+{% block content %}
+    <h1>Adicionar Novo Motivo de Refugo</h1>
+    <form action="" method="post">
+        {% csrf_token %}
+        <input type="text" name="motivo" placeholder="Ex: Peça fora de medida, Risco na superfície" required>
+        <br><br>
+        <button type="submit">Salvar Motivo</button>
+    </form>
+{% endblock %}
